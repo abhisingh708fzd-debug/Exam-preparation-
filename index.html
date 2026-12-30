@@ -1,1 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Govt Mock Test</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+body{background:#0f172a;color:#e2e8f0;min-height:100vh}
+.header{background:#1e293b;padding:18px;text-align:center;border-bottom:3px solid #14b8a6}
+.header h1{font-size:26px;color:#5eead4}
+.header p{color:#94a3b8;font-size:14px;margin-top:4px}
+.box{max-width:900px;margin:25px auto;padding:20px}
+.card{background:#1e293b;border:1px solid #334155;border-radius:16px;padding:25px;margin-bottom:20px}
+input,select{width:100%;padding:14px;margin:10px 0;border-radius:10px;border:1px solid #475569;background:#0f172a;color:#fff;font-size:16px}
+button{background:#14b8a6;color:#042f2e;border:none;padding:14px 22px;border-radius:10px;font-size:16px;font-weight:bold;cursor:pointer;width:100%;margin-top:10px}
+.exams{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:15px;margin-top:15px}
+.exam{background:#0f172a;border:2px solid #334155;border-radius:14px;padding:25px 10px;text-align:center;cursor:pointer;font-size:19px;font-weight:bold;color:#e2e8f0}
+.exam.active{border-color:#14b8a6;color:#5eead4}
+.exam small{display:block;color:#94a3b8;font-size:13px;margin-top:6px;font-weight:normal}
+.hidden{display:none}
+.topbar{display:flex;justify-content:space-between;background:#1e293b;padding:15px;border-radius:12px;margin-bottom:15px;font-weight:bold}
+#timer{color:#fbbf24;font-size:20px}
+.option{background:#0f172a;border:2px solid #334155;padding:15px;border-radius:12px;margin:10px 0;cursor:pointer}
+.option.selected{border-color:#14b8a6;background:#134e4a}
+.nav{display:flex;gap:10px}.nav button{flex:1}
+.grey{background:#475569;color:#fff}
+.result{text-align:center}
+.score{font-size:45px;color:#5eead4;font-weight:bold}
+.analysis{background:#0f172a;border-left:5px solid #ef4444;padding:15px;border-radius:10px;margin:12px 0;text-align:left}
+.analysis.right{border-color:#22c55e}
+.small{color:#94a3b8;font-size:14px;line-height:1.6}
+</style>
+</head>
+<body>
+<div class="header"><h1>Govt Mock Test</h1><p>SSC | Railway | Bank | Police | Patwari</p></div>
+<div class="box">
 
+<div id="home" class="card">
+<h2>Student Login</h2>
+<input id="studentName" placeholder="Enter Your Name">
+<h3 style="margin-top:15px">Select Your Exam</h3>
+<div class="exams" id="examList">
+<div class="exam active" data-exam="SSC" onclick="selectExam('SSC')">SSC<small>3 Levels</small></div>
+<div class="exam" data-exam="Railway" onclick="selectExam('Railway')">Railway<small>3 Levels</small></div>
+<div class="exam" data-exam="Bank" onclick="selectExam('Bank')">Bank<small>3 Levels</small></div>
+<div class="exam" data-exam="Police" onclick="selectExam('Police')">Police<small>2 Levels</small></div>
+<div class="exam" data-exam="Patwari" onclick="selectExam('Patwari')">Patwari<small>1 Level</small></div>
+</div>
+<select id="level">
+<option value="0">SSC CGL Tier 1 - 60 Minutes</option>
+<option value="1">SSC GD - 60 Minutes</option>
+<option value="2">SSC CHSL Tier 1 - 60 Minutes</option>
+</select>
+<button onclick="startMock()">Start Mock Test</button>
+<button class="grey" onclick="showTeacher()">Teacher Login</button>
+<p class="small" style="margin-top:10px">Questions will come from the PDF uploaded by the teacher. If no PDF is uploaded, demo questions will appear.</p>
+</div>
+
+<div id="teacher" class="card hidden">
+<h2>Teacher Login</h2>
+<input type="password" id="teacherPass" placeholder="Teacher Password">
+<button onclick="teacherLogin()">Login</button>
+<div id="uploadBox" class="hidden">
+<h3 style="margin-top:20px">Select Exam For PDF Upload</h3>
+<div class="exams" id="teacherExamList">
+<div class="exam active" data-texam="SSC" onclick="selectTeacherExam('SSC')">SSC<small>3 Levels</small></div>
+<div class="exam" data-texam="Railway" onclick="selectTeacherExam('Railway')">Railway<small>3 Levels</small></div>
+<div class="exam" data-texam="Bank" onclick="selectTeacherExam('Bank')">Bank<small>3 Levels</small></div>
+<div class="exam" data-texam="Police" onclick="selectTeacherExam('Police')">Police<small>2 Levels</small></div>
+<div class="exam" data-texam="Patwari" onclick="selectTeacherExam('Patwari')">Patwari<small>1 Level</small></div>
+</div>
+<select id="teacherLevel">
+<option value="0">SSC CGL Tier 1 - 60 Minutes</option>
+<option value="1">SSC GD - 60 Minutes</option>
+<option value="2">SSC CHSL Tier 1 - 60 Minutes</option>
+</select>
+<p class="small">Select the exam and level above, then upload the PDF. The PDF must contain answers and solutions.</p>
+<input type="file" id="pdfFile" accept="application/pdf">
+<button onclick="uploadPDF()">Upload PDF</button>
+<p id="uploadMsg" class="small"></p>
+</div>
+<button class="grey" onclick="backHome()">Go Back</button>
+</div>
+
+<div id="test" class="hidden">
+<div class="topbar"><span id="testInfo"></span><span id="timer"></span></div>
+<div class="card">
+<p class="small" id="qCount"></p>
+<h2 id="question" style="margin:12px 0;line-height:1.5"></h2>
+<div id="options"></div>
+<div class="nav"><button class="grey" onclick="prevQ()">Previous</button><button onclick="nextQ()">Next</button></div>
+<button style="background:#f59e0b" onclick="submitTest()">Submit Test</button>
+</div>
+</div>
+
+<div id="result" class="card hidden result">
+<h2>Result</h2>
+<p id="resName" class="small"></p>
+<div class="score" id="resScore"></div>
+<p id="resDetail" style="line-height:1.8"></p>
+<h2 style="margin:20px 0 10px;text-align:left">Analysis With Solution</h2>
+<div id="analysis"></div>
+<button onclick="location.reload()">Take Another Mock</button>
+</div>
+
+</div>
+<script>
+const EXAMS={
+"SSC":[{n:"SSC CGL Tier 1",t:60,m:2,neg:0.5},{n:"SSC GD",t:60,m:2,neg:0.25},{n:"SSC CHSL Tier 1",t:60,m:2,neg:0.5}],
+"Railway":[{n:"RRB NTPC CBT 1",t:90,m:1,neg:0.33},{n:"RRB NTPC CBT 2",t:90,m:1,neg:0.33},{n:"RRB Group D",t:90,m:1,neg:0.33}],
+"Bank":[{n:"Bank Prelims",t:60,m:1,neg:0.25},{n:"Bank Mains",t:180,m:1,neg:0.25},{n:"IBPS Clerk Prelims",t:60,m:1,neg:0.25}],
+"Police":[{n:"UP Police Constable",t:120,m:2,neg:0.5},{n:"Delhi Police Constable",t:90,m:1,neg:0.25}],
+"Patwari":[{n:"Patwari Exam",t:180,m:1,neg:0}]
+};
+let selectedExam="SSC",teacherExam="SSC",questions=[],answers=[],current=0,timerInt,secondsLeft=0,startTime;
+const demo=[
+{q:"Who is known as the father of computers?",o:["Bill Gates","Charles Babbage","Steve Jobs","Elon Musk"],a:1,s:"Charles Babbage is known as the father of computers."},
+{q:"What is the function of Ctrl + C?",o:["Paste","Cut","Copy","Save"],a:2,s:"Ctrl + C is used to copy."},
+{q:"What is the full form of WWW?",o:["World Wide Web","World Web Window","Wide World Web","Web World Wide"],a:0,s:"WWW means World Wide Web."},
+{q:"How many MB are there in 1 GB?",o:["100 MB","512 MB","1024 MB","2048 MB"],a:2,s:"1 GB = 1024 MB."},
+{q:"An Excel formula starts with which symbol?",o:["+","=","#","@"],a:1,s:"An Excel formula always starts with =."}
+];
+function fillLevels(id,exam){
+document.getElementById(id).innerHTML=EXAMS[exam].map(function(l,i){return '<option value="'+i+'">'+l.n+' - '+l.t+' Minutes</option>'}).join("");
+}
+function selectExam(e){
+selectedExam=e;
+document.querySelectorAll("#examList .exam").forEach(function(x){x.classList.toggle("active",x.dataset.exam===e)});
+fillLevels("level",e);
+}
+function selectTeacherExam(e){
+teacherExam=e;
+document.querySelectorAll("#teacherExamList .exam").forEach(function(x){x.classList.toggle("active",x.dataset.texam===e)});
+fillLevels("teacherLevel",e);
+}
+function getLevel(){return EXAMS[selectedExam][document.getElementById("level").value]}
+function getTeacherLevel(){return EXAMS[teacherExam][document.getElementById("teacherLevel").value]}
+function showTeacher(){document.getElementById("home").classList.add("hidden");document.getElementById("teacher").classList.remove("hidden")}
+function backHome(){document.getElementById("teacher").classList.add("hidden");document.getElementById("home").classList.remove("hidden")}
+function teacherLogin(){
+if(document.getElementById("teacherPass").value==="1234"){document.getElementById("uploadBox").classList.remove("hidden");alert("Teacher login successful")}
+else alert("Wrong password");
+}
+async function uploadPDF(){
+let file=document.getElementById("pdfFile").files[0];
+if(!file)return alert("Please select a PDF first");
+if(typeof pdfjsLib==="undefined"){document.getElementById("uploadMsg").innerText="PDF library did not load. Check internet and refresh the page.";return}
+pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+document.getElementById("uploadMsg").innerText="Reading PDF, please wait...";
+let buf=await file.arrayBuffer();
+let pdf=await pdfjsLib.getDocument({data:[STRIPPED]
+let text="";
+for(let i=1;i<=pdf.numPages;i++){
+let page=await pdf.getPage(i);
+let tc=await page.getTextContent();
+text+=tc.items.map(function(x){return x.str}).join(" ")+"\n";
+}
+let qs=parsePDF(text);
+if(qs.length==0){document.getElementById("uploadMsg").innerText="No questions found. Keep Q1, A B C D, Answer and Solution format in the PDF.";return}
+localStorage.setItem("mock_"+teacherExam+"_"+document.getElementById("teacherLevel").value,JSON.stringify(qs));
+document.getElementById("uploadMsg").innerText=qs.length+" questions uploaded for "+teacherExam+" - "+getTeacherLevel().n;
+}
+function parsePDF(text){
+text=text.replace(/\s+/g," ");
+let parts=text.split(/Q\s*\d+\s*[.)]/i).slice(1),result=[];
+for(let p of parts){
+let m=p.match(/^(.*?)\s*A[.)]\s*(.*?)\s*B[.)]\s*(.*?)\s*C[.)]\s*(.*?)\s*D[.)]\s*(.*?)\s*Answer\s*[:\-]?\s*([A-D])/i);
+if(!m)continue;
+let sol=p.match(/Solution\s*[:\-]?\s*(.*)$/i);
+result.push({q:m[1].trim(),o:[m[2].trim(),m[3].trim(),m[4].trim(),m[5].trim()],a:"ABCD".indexOf(m[6].toUpperCase()),s:sol?sol[1].trim():"Solution not given in the PDF."});
+}
+return result;
+}
+function startMock(){
+let name=document.getElementById("studentName").value.trim();
+if(!name)return alert("Please enter your name first");
+let saved=localStorage.getItem("mock_"+selectedExam+"_"+document.getElementById("level").value);
+questions=saved?JSON.parse(saved):demo;
+answers=new Array(questions.length).fill(-1);current=0;
+secondsLeft=getLevel().t*60;startTime=Date.now();
+document.getElementById("home").classList.add("hidden");
+document.getElementById("test").classList.remove("hidden");
+document.getElementById("testInfo").innerText=name+" | "+getLevel().n;
+showQ();
+timerInt=setInterval(function(){
+secondsLeft--;
+let m=Math.floor(secondsLeft/60),s=secondsLeft%60;
+document.getElementById("timer").innerText=m+":"+(s<10?"0":"")+s;
+if(secondsLeft<=0)submitTest();
+},1000);
+}
+function showQ(){
+let q=questions[current];
+document.getElementById("qCount").innerText="Question "+(current+1)+" / "+questions.length;
+document.getElementById("question").innerText=q.q;
+document.getElementById("options").innerHTML=q.o.map(function(o,i){return '<div class="option '+(answers[current]==i?'selected':'')+'" onclick="selectAns('+i+')">'+"ABCD"[i]+". "+o+"</div>"}).join("");
+}
+function selectAns(i){answers[current]=i;showQ()}
+function nextQ(){if(current<questions.length-1){current++;showQ()}}
+function prevQ(){if(current>0){current--;showQ()}}
+function submitTest(){
+clearInterval(timerInt);
+let level=getLevel(),right=0,wrong=0,blank=0,html="";
+questions.forEach(function(q,i){
+let ok=answers[i]==q.a;
+if(answers[i]==-1)blank++;else if(ok)right++;else wrong++;
+html+='<div class="analysis '+(ok?'right':'')+'"><b>Q'+(i+1)+'. '+q.q+'</b><br>Your Answer: '+(answers[i]==-1?"Not Answered":"ABCD"[answers[i]]+". "+q.o[answers[i]])+'<br>Correct Answer: '+"ABCD"[q.a]+". "+q.o[q.a]+'<br><span class="small">Solution: '+q.s+'</span></div>';
+});
+let marks=(right*level.m-wrong*level.neg).toFixed(2);
+let timeTaken=Math.round((Date.now()-startTime)/1000);
+document.getElementById("test").classList.add("hidden");
+document.getElementById("result").classList.remove("hidden");
+document.getElementById("resName").innerText=document.getElementById("studentName").value+" | "+level.n;
+document.getElementById("resScore").innerText=marks+" Marks";
+document.getElementById("resDetail").innerHTML="Correct: <b>"+right+"</b> | Wrong: <b>"+wrong+"</b> | Skipped: <b>"+blank+"</b><br>Total Questions: "+questions.length+" | Time Taken: "+Math.floor(timeTaken/60)+" minutes "+(timeTaken%60)+" seconds<br>Negative Marking: "+level.neg;
+document.getElementById("analysis").innerHTML=html;
+window.scrollTo(0,0);
+}
+</script>
+</body>
+</html>
